@@ -15,7 +15,7 @@ void main(){ vUv=uv; vec3 transformed=position; vec3 objectNormal=normal;
 #include <skinnormal_vertex>
 #include <skinning_vertex>
  vec4 w=modelMatrix*vec4(transformed,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*objectNormal); vec4 p=bend(viewMatrix*w); vD=-p.z; gl_Position=projectionMatrix*p; }`,
-    fragmentShader: `uniform sampler2D map,nm; uniform vec3 uSunDir,uGlass; uniform float uLitSun,uHue,uFade,uW; varying vec2 vUv; varying vec3 vN; varying vec3 vW; ${LIT}
+    fragmentShader: `uniform sampler2D map,nm; uniform vec3 uSunDir,uGlass,uNight; uniform float uLitSun,uHue,uFade,uW; varying vec2 vUv; varying vec3 vN; varying vec3 vW; ${LIT}
 void main(){ vec4 q=texture2D(map,vUv); vec3 n=normalize(vN),v=normalize(vW-cameraPosition);
 #ifndef GLASS
  if(q.a<.5) discard;
@@ -23,7 +23,7 @@ void main(){ vec4 q=texture2D(map,vUv); vec3 n=normalize(vN),v=normalize(vW-came
  vec3 t=texture2D(nm,vUv).xyz*2.-1.; vec3 dp1=dFdx(vW),dp2=dFdy(vW); vec2 u1=dFdx(vUv),u2=dFdy(vUv); vec3 a=cross(dp2,n),b=cross(n,dp1); vec3 Tn=a*u1.x+b*u2.x,Bn=a*u1.y+b*u2.y; float iv=inversesqrt(max(dot(Tn,Tn),dot(Bn,Bn))+1e-12); n=normalize(Tn*iv*t.x*.8-Bn*iv*t.y*.8+n*t.z);
 #endif
  vec3 al=q.rgb; if(uHue>.01&&vUv.x<.667){ float mx=max(al.r,max(al.g,al.b)),mn=min(al.r,min(al.g,al.b)); float skin=step(al.g*1.12,al.r)*step(al.b*1.02,al.g)*step(.08,al.r)*step((mx-mn)/max(mx,.001),.78); float l=dot(al,vec3(.3,.55,.15)); vec3 k=vec3(.5)+.5*cos(6.283*(uHue+vec3(0.,.33,.67))); al=mix(mix(al,l*(k*1.3+.35),.62),al,skin); }
- al*=1.-uW*.35; float d=dot(n,uSunDir); float w=max(0.,d*.88+.12); vec3 c=al*((.6+.4*n.y)*uSky*(.55+.45*smoothstep(0.,.9,vW.y))+w*uSun*uLitSun); float rim=pow(1.-max(0.,dot(n,-v)),3.); c+=rim*(uSky*.10+uSun*uLitSun*.05*max(0.,.4+d))*(al+.12); c+=uW*rim*uSky*.35;
+ al*=1.-uW*.35; float d=dot(n,uSunDir); float w=max(0.,d*.88+.12); vec3 c=al*((.6+.4*n.y)*uSky*(.55+.45*smoothstep(0.,.9,vW.y))+w*uSun*uLitSun+uNight*(.30+.30*max(0.,n.y)+.12*abs(n.x))); float rim=pow(1.-max(0.,dot(n,-v)),3.); c+=rim*(uSky*.10+uSun*uLitSun*.05*max(0.,.4+d))*(al+.12); c+=uW*rim*uSky*.35;
  gl_FragColor=vec4(fin(c),1.);
 #else
  float f=pow(1.-max(0.,dot(n,-v)),1.6); float s=pow(max(0.,dot(reflect(v,n),uSunDir)),18.); vec3 c=uGlass*(.55+.5*q.rgb)+uGlass*f*1.6+vec3(.25)*f+s*.9; gl_FragColor=vec4(fin(c),(.42+.55*f+s*.4)*uFade);
@@ -45,7 +45,7 @@ export const avatar = k => AV[k];
 export class Body {   // anything with a skeleton
   constructor(k, o) {
     o = o || {}; const A = AV[k], h = A.h; this.k = k; this.A = A; this.o = o; this.g = new T.Group(); this.inner = new T.Group(); this.g.add(this.inner);
-    this.b = h.bones.map((n, i) => { const b = new T.Bone(); b.name = n; b.position.fromArray(h.t[i]); b.quaternion.fromArray(h.r[i]); return b; }); this.n = {}; h.par.forEach((p, i) => { (p < 0 ? this.inner : this.b[p]).add(this.b[i]); this.n[h.bones[i].replace(/^(beagle|goose) /, '')] = this.b[i]; });
+    this.b = h.bones.map((n, i) => { const b = new T.Bone(); b.name = n; b.position.fromArray(h.t[i]); b.quaternion.fromArray(h.r[i]); return b; }); this.n = {}; h.par.forEach((p, i) => { (p < 0 ? this.inner : this.b[p]).add(this.b[i]); this.n[h.bones[i].replace(/^(beagle|goose|sheep|chicken) /, '')] = this.b[i]; });
     this.sk = new T.Skeleton(this.b, A.inv); this.mat = skinMat(A.map, o.glass ? null : A.nm, o.glass); if (o.hue) this.mat.uniforms.uHue.value = o.hue; this.m = new T.SkinnedMesh(A.g, this.mat); this.m.bindMode = 'detached'; this.m.bind(this.sk, new T.Matrix4()); this.m.frustumCulled = false; this.m.renderOrder = o.glass ? 50 : 30; this.inner.add(this.m); this.m.matrixAutoUpdate = false;
     this.m.onBeforeRender = () => { }; if (!o.noShadow) { this.sm = shadowMat(o.walk ? WALK : 0, true); this.s = new T.SkinnedMesh(A.g, this.sm); this.s.bindMode = 'detached'; this.s.bind(this.sk, new T.Matrix4()); this.s.frustumCulled = false; this.s.renderOrder = 40; if (o.glass) this.sm.uniforms.uK.value = .35; }
     this.root = new T.Group(); this.root.add(this.g); this.root.add(this.m); if (this.s) this.root.add(this.s);   // meshes stay in world space, the bones carry the place

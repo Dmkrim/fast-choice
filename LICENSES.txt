@@ -1,6 +1,6 @@
 FAST CHOICE BUSINESS RUNNER. Free works used in this game
 
-1. People, dog, goose and the people's movements: Microsoft Rocketbox Avatar Library
+1. People, dog, goose, sheep, hens and the people's movements: Microsoft Rocketbox Avatar Library
 https://github.com/microsoft/Microsoft-Rocketbox
 Changed for this game: fewer triangles, smaller pictures, new clothes colors, hats added.
 
