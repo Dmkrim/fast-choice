@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Fast Choice Business Runner</title>
+<meta name="description" content="Fast Choice Business Runner: a free 3D running game by HiProgress about quick business decisions. TEST 1.">
+<meta name="theme-color" content="#0b2a6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="touch"></div>
+<div id="hud" hidden><div id="cash"><i></i><b>$0</b></div><div id="goal"><span><u></u></span><em>$90</em></div><button id="pause" aria-label="Pause"><img src="img/u-pause.webp" alt=""></button></div>
+<div id="push" hidden><div><i></i></div></div>
+<div id="hand" hidden><img src="img/u-hand.webp" alt=""></div>
+<div id="flash"></div>
+<div id="count" hidden></div>
+<section id="start" class="scr" hidden>
+  <a id="brand" href="https://products.hiprogress.com" target="_blank" rel="noopener">HiProgress</a>
+  <div class="logo"><div class="coin"><img src="img/coin.webp" alt=""><img src="img/coin.webp" alt=""></div><h1>Fast Choice<small>Business Runner</small></h1></div>
+  <div class="low"><div class="seg" data-speed></div><button class="btn big" id="go">Run</button><p>TEST 1</p></div>
+</section>
+<section id="paused" class="scr mid" hidden><div class="card"><h2>Pause</h2><div class="seg" data-speed></div><div class="seg tog"><button data-k="music">Music</button><button data-k="sound">Sound</button><button data-k="vib">Vibration</button></div><button class="btn" id="cont">Continue</button><button class="btn blue" id="again2">Start again</button></div></section>
+<section id="result" class="scr" hidden><div class="card res"><div class="stars"><img alt=""><img alt=""><img alt=""></div><h2 id="r-h"></h2><p id="r-why"></p><div class="three" id="r-3"></div><div class="row"><button class="btn" id="again">Run again</button><button class="btn blue" id="share">Share picture</button></div></div></section>
+<div id="load"><div class="coin"><img src="img/coin.webp" alt=""><img src="img/coin.webp" alt=""></div><h1>Fast Choice<small>Business Runner</small></h1><div class="bar"><i></i></div><p id="err"></p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
